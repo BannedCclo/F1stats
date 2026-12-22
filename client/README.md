@@ -1,32 +1,33 @@
-# React + TypeScript + Vite
+# F1stats — client
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Frontend do F1stats (React 19 + TypeScript + Vite + Tailwind v4). Visão
+geral do projeto e variáveis de ambiente no [README da raiz](../README.md).
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+cp .env.example .env   # VITE_F1_API_BASE=http://localhost:3000/api
+npm run dev            # Vite
+npm run build          # tsc -b + vite build → dist/
+npm run lint           # oxlint
+npm run preview        # serve o build localmente
+npm run probe-api      # confere se os campos que o app usa ainda existem na API
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Sem `VITE_F1_API_BASE`, o client usa a API pública `https://f1api.dev/api`.
+
+## Estrutura de `src/`
+
+```
+App.tsx          rotas: seasons, races/:year/:round, standings (pilotos/construtores),
+                 drivers, teams, circuits, search
+routes/          uma página por rota
+api/             cliente HTTP, endpoints, queries do TanStack Query (com cache
+                 persistido no navegador) e dados extras da Wikipedia
+domain/          normalização dos dados da API, cores das equipes, traçado dos
+                 circuitos, formatação
+components/      layout (header com busca, footer, status strip), timing tower,
+                 comparação head-to-head, gráficos, ui/ (peças genéricas)
+i18n/            textos em pt-BR e en + hook useI18n
+motion/          Lenis, tokens de movimento e suporte a reduced motion
+theme/           tema escuro/claro
+```

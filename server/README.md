@@ -67,17 +67,19 @@ Requires a local Postgres instance and a database created for the project (e.g. 
 ```bash
 npm install
 cp .env.example .env # fill in your DATABASE_URL and (optionally) Upstash credentials
-psql "$DATABASE_URL" -f db/migrations/0000_init.sql # create the schema
+for f in db/migrations/0*.sql; do psql "$DATABASE_URL" -f "$f"; done # create the schema (apply every migration, in order)
 npm run dev # starts the API with tsx watch on http://localhost:3000
 ```
 
-The database starts empty — populate it with `npm run scrap` and `npm run insert` (see `lib/scrap` and `lib/insert`), then `npm run insert:circuit-svgs` to backfill the curated circuit track outlines.
+The database starts empty. The quickest way to fill it is `npm run populate`, which copies the full historical dataset from the public f1api.dev API (safe to re-run; progress is checkpointed in `lib/populate/.progress.json`, so an interrupted run resumes). Alternatively, `npm run scrap` and `npm run insert` rebuild it from the original sources (see `lib/scrap` and `lib/insert`). Circuit track outlines (`circuits.svg_path` / `svg_view_box`) live only in the database: the one-time seed script that filled them was removed, and neither `populate` nor `scrap`/`insert` writes them, so a freshly built local database has no outlines (copy those columns from production if you need them).
 
 Other scripts:
 
+- `npm run dev:all` — runs the API and the client (`../client`) together
 - `npm run build` — type-checks the project
 - `npm start` — runs the API without file watching
 - `npm test` — runs the Playwright API test suite
+- `npm run sync:check` / `sync:run` / `sync:season` / `sync:season-refresh` — the sync jobs that GitHub Actions runs against production (see the [project README](../README.md#sincronização-automática-github-actions))
 
 ## 📱 Contact
 
